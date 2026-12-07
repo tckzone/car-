@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Car Media - YouTube Không Quảng Cáo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #000000; color: #ffffff; padding: 16px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
+        
+        /* Thanh tiêu đề & Điều khiển nhanh */
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; color: #ff3b30; letter-spacing: 0.5px; }
+        
+        /* Khu vực nút bấm mở giao diện YouTube sạch (To, dễ bấm) */
+        .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        .btn-portal {
+            background: #1c1c1e; border: 2px solid #2c2c2e; color: #fff;
+            padding: 18px 12px; border-radius: 12px; font-size: 16px; font-weight: bold;
+            text-align: center; text-decoration: none; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-portal:active { background: #ff3b30; border-color: #ff3b30; transform: scale(0.98); }
+        .btn-portal span { font-size: 12px; color: #8e8e93; font-weight: normal; }
+
+        /* Khu vực dán link phát trực tiếp */
+        .player-box { background: #141414; padding: 14px; border-radius: 14px; border: 1px solid #2c2c2e; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 12px; }
+        input {
+            flex: 1; background: #2c2c2e; border: none; color: #fff;
+            padding: 14px 16px; border-radius: 10px; font-size: 16px; outline: none;
+        }
+        .btn-play {
+            background: #ff3b30; color: #fff; border: none; padding: 0 24px;
+            border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        .btn-paste {
+            background: #3a3a3c; color: #fff; border: none; padding: 0 18px;
+            border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+
+        /* Khung trình phát video 16:9 */
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 52%; /* Tối ưu cho màn hình ngang ô tô */
+            background: #080808; border-radius: 10px; overflow: hidden; display: none;
+        }
+        .video-wrapper.active { display: block; }
+        iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🚘 CAR YOUTUBE (NO ADS)</h1>
+    </div>
+
+    <!-- Nhóm nút mở thẳng giao diện YouTube không quảng cáo (Có tìm kiếm & trang chủ) -->
+    <div class="portal-grid">
+        <a href="https://piped.video/" class="btn-portal">
+            ▶ Mở Piped 1
+            <span>Giao diện nhẹ, chặn quảng cáo</span>
+        </a>
+        <a href="https://piped.kavin.rocks/" class="btn-portal">
+            ▶ Mở Piped 2
+            <span>Máy chủ dự phòng tốc độ cao</span>
+        </a>
+        <a href="https://inv.nadeko.net/" class="btn-portal">
+            ▶ Mở Invidious 1
+            <span>Hỗ trợ nghe nhạc tắt màn hình</span>
+        </a>
+        <a href="https://yewtu.be/" class="btn-portal">
+            ▶ Mở Invidious 2
+            <span>Máy chủ quốc tế ổn định</span>
+        </a>
+    </div>
+
+    <!-- Trình phát dán link nhanh (Dùng khi gửi link từ điện thoại sang) -->
+    <div class="player-box">
+        <div class="input-group">
+            <input type="text" id="ytLink" placeholder="Dán link video YouTube tại đây...">
+            <button class="btn-paste" onclick="pasteAndPlay()">Dán & Phát</button>
+            <button class="btn-play" onclick="loadVideo()">Phát</button>
+        </div>
+        <div class="video-wrapper" id="videoBox">
+            <iframe id="ytPlayer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        function getYouTubeID(url) {
+            const regex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([^&?]+)/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        function loadVideo() {
+            const url = document.getElementById('ytLink').value.trim();
+            const videoId = getYouTubeID(url);
+            if (videoId) {
+                const player = document.getElementById('ytPlayer');
+                const box = document.getElementById('videoBox');
+                player.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+                box.classList.add('active');
+            } else {
+                alert("Vui lòng nhập đúng đường dẫn video YouTube!");
+            }
+        }
+
+        async function pasteAndPlay() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('ytLink').value = text;
+                loadVideo();
+            } catch (err) {
+                alert("Trình duyệt trên xe chặn tự động dán. Vui lòng chạm vào ô nhập và chọn Dán.");
+            }
+        }
+    </script>
+</body>
+</html>
